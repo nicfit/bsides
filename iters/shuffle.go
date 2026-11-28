@@ -7,8 +7,8 @@ import (
 	"github.com/nicfit/bsides"
 )
 
-func NewShuffleIterator(pl bsides.Playlist) bsides.Iterator {
-	iter := &ShuffleIterator{
+func NewShuffleIter(pl bsides.Playlist) bsides.Iterator {
+	iter := &ShuffleIter{
 		playlist: pl,
 		shuffled: make([]bsides.ID, 0, pl.Len()),
 	}
@@ -16,17 +16,17 @@ func NewShuffleIterator(pl bsides.Playlist) bsides.Iterator {
 	return iter
 }
 
-type ShuffleIterator struct {
+type ShuffleIter struct {
 	playlist bsides.Playlist
 	shuffled []bsides.ID
 	curr     bsides.ID
 }
 
-func (s *ShuffleIterator) Playlist() bsides.Playlist {
+func (s *ShuffleIter) Playlist() bsides.Playlist {
 	return s.playlist
 }
 
-func (s *ShuffleIterator) Reset() {
+func (s *ShuffleIter) Reset() {
 	s.shuffled = make([]bsides.ID, 0, s.playlist.Len())
 
 	s.curr = bsides.NilID
@@ -39,14 +39,14 @@ func (s *ShuffleIterator) Reset() {
 	})
 }
 
-func (s *ShuffleIterator) Current() bsides.Entry {
+func (s *ShuffleIter) Current() bsides.Entry {
 	if s.curr == bsides.NilID {
 		return bsides.Entry{}
 	}
 	return s.playlist.Get(s.curr)
 }
 
-func (s *ShuffleIterator) Next() bsides.Entry {
+func (s *ShuffleIter) Next() bsides.Entry {
 	entry := s.choose()
 	if entry.IsZero() {
 		s.curr = bsides.NilID
@@ -54,7 +54,7 @@ func (s *ShuffleIterator) Next() bsides.Entry {
 	return entry
 }
 
-func (s *ShuffleIterator) Prev() bsides.Entry {
+func (s *ShuffleIter) Prev() bsides.Entry {
 	entry := s.choose()
 	if entry.IsZero() {
 		s.curr = bsides.NilID
@@ -62,7 +62,7 @@ func (s *ShuffleIterator) Prev() bsides.Entry {
 	return entry
 }
 
-func (s *ShuffleIterator) choose() bsides.Entry {
+func (s *ShuffleIter) choose() bsides.Entry {
 	// Loop to handle items that may have been removed
 	for len(s.shuffled) > 0 {
 		s.curr = s.shuffled[len(s.shuffled)-1]
@@ -74,7 +74,7 @@ func (s *ShuffleIterator) choose() bsides.Entry {
 	return bsides.Entry{}
 }
 
-func (s *ShuffleIterator) Select(id bsides.ID) bool {
+func (s *ShuffleIter) Select(id bsides.ID) bool {
 	for i, shuffled_id := range s.shuffled {
 		if id == shuffled_id {
 			s.curr = id
@@ -85,10 +85,10 @@ func (s *ShuffleIterator) Select(id bsides.ID) bool {
 	return false
 }
 
-func (s *ShuffleIterator) HasNext() bool {
+func (s *ShuffleIter) HasNext() bool {
 	return len(s.shuffled) > 0
 }
 
-func (s *ShuffleIterator) HasPrev() bool {
+func (s *ShuffleIter) HasPrev() bool {
 	return len(s.shuffled) > 0
 }

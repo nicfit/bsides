@@ -13,10 +13,10 @@ import (
 
 func newIterCommand() *cli.Command {
 	type Flags struct {
-		shuffle  bool
-		reverse  bool
-		repeat   int
-		interval time.Duration
+		shuffle       bool
+		reverse       bool
+		repeat, limit int
+		interval      time.Duration
 	}
 	flags := &Flags{}
 
@@ -45,10 +45,17 @@ func newIterCommand() *cli.Command {
 				Value:       0,
 				Destination: &flags.repeat,
 			},
+			&cli.IntFlag{
+				Name:        "limit",
+				Aliases:     []string{"n"},
+				Usage:       "Limit to N results",
+				Value:       0,
+				Destination: &flags.limit,
+			},
 			&cli.DurationFlag{
 				Name:        "interval",
 				Usage:       "Time between iterations",
-				Value:       time.Millisecond * 50,
+				Value:       time.Millisecond * 10,
 				Destination: &flags.interval,
 			},
 		},
@@ -63,16 +70,19 @@ func newIterCommand() *cli.Command {
 				seed     bsides.Entry
 			)
 			if flags.shuffle {
-				iterator = iters.NewShuffleIterator(playlist)
+				iterator = iters.NewShuffleIter(playlist)
 			} else {
-				iterator = bsides.NewSequentialIterator(playlist)
+				iterator = bsides.NewSequentialIter(playlist)
 				if flags.reverse {
 					seed = playlist.Get(playlist.Back())
 					iterator.Select(seed.ID)
 				}
 			}
 			if flags.repeat > 0 {
-				iterator = iters.NewRepeatingIterator(iterator, flags.repeat)
+				iterator = iters.NewRepeatingIter(iterator, flags.repeat)
+			}
+			if flags.limit > 0 {
+				iterator = iters.NewLimitIter(iterator, flags.limit)
 			}
 
 			_, advance := iterator.HasNext, iterator.Next
@@ -86,6 +96,7 @@ func newIterCommand() *cli.Command {
 			} else {
 				entry = seed
 			}
+
 			for !entry.IsZero() {
 				_, _ = fmt.Fprintln(cmd.Writer, entry.Item.URI())
 				time.Sleep(flags.interval)

@@ -2,8 +2,8 @@ package iters
 
 import "github.com/nicfit/bsides"
 
-func NewRepeatingIterator(iter bsides.Iterator, times int) bsides.Iterator {
-	r := &RepeatIterator{
+func NewRepeatingIter(iter bsides.Iterator, times int) bsides.Iterator {
+	r := &RepeatIter{
 		base:  iter,
 		times: times,
 		count: 0,
@@ -11,17 +11,17 @@ func NewRepeatingIterator(iter bsides.Iterator, times int) bsides.Iterator {
 	return r
 }
 
-type RepeatIterator struct {
+type RepeatIter struct {
 	iteratorWrapper
 	count, times int
 }
 
-func (it *RepeatIterator) Reset() {
+func (it *RepeatIter) Reset() {
 	it.count = 0
 	it.base.Reset()
 }
 
-func (it *RepeatIterator) HasNext() bool {
+func (it *RepeatIter) HasNext() bool {
 	if it.exhausted() {
 		return false
 	}
@@ -31,7 +31,7 @@ func (it *RepeatIterator) HasNext() bool {
 	return it.base.Playlist().Len() > 0
 }
 
-func (it *RepeatIterator) HasPrev() bool {
+func (it *RepeatIter) HasPrev() bool {
 	if it.exhausted() {
 		return false
 	}
@@ -41,7 +41,7 @@ func (it *RepeatIterator) HasPrev() bool {
 	return it.base.Playlist().Len() > 0
 }
 
-func (it *RepeatIterator) Next() bsides.Entry {
+func (it *RepeatIter) Next() bsides.Entry {
 	if it.exhausted() {
 		return bsides.Entry{}
 	}
@@ -55,7 +55,7 @@ func (it *RepeatIterator) Next() bsides.Entry {
 	return next
 }
 
-func (it *RepeatIterator) Prev() bsides.Entry {
+func (it *RepeatIter) Prev() bsides.Entry {
 	if it.exhausted() {
 		return bsides.Entry{}
 	}
@@ -68,7 +68,7 @@ func (it *RepeatIterator) Prev() bsides.Entry {
 	it.base.Reset()
 
 	var entry bsides.Entry
-	if _, ok := it.base.(*bsides.SequentialIterator); ok {
+	if _, ok := it.base.(*bsides.SequentialIter); ok {
 		// This logic is good for sequential but not shuffled, it results predicable first result
 		back := it.base.Playlist().Back()
 		it.base.Select(back)
@@ -82,6 +82,6 @@ func (it *RepeatIterator) Prev() bsides.Entry {
 	return entry
 }
 
-func (it *RepeatIterator) exhausted() bool {
+func (it *RepeatIter) exhausted() bool {
 	return it.count >= it.times*it.Playlist().Len()
 }

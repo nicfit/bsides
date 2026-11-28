@@ -12,4 +12,5 @@ $ Bsides iter allTypeO.m3u
 $ Bsides iter allTypeO.m3u --reverse
 $ Bsides iter allTypeO.m3u --shuffle
 $ Bsides iter allTypeO.m3u --shuffle --repeat=3
+$ Bsides iter allTypeO.m3u --shuffle --limit=3
 ```

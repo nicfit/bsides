@@ -10,7 +10,7 @@ import (
 
 func TestStandardIteratorNext(t *testing.T) {
 	p := MakeTestPlaylist(t, 99)
-	it := NewSequentialIterator(p)
+	it := NewSequentialIter(p)
 
 	assert.Zero(t, it.Current())
 	assert.True(t, it.HasNext())
@@ -39,7 +39,7 @@ func TestStandardIteratorNext(t *testing.T) {
 
 func TestStandardIteratorPrev(t *testing.T) {
 	p := MakeTestPlaylist(t, 99)
-	it := NewSequentialIterator(p)
+	it := NewSequentialIter(p)
 
 	assert.Zero(t, it.Current())
 	assert.Zero(t, it.Prev())
@@ -75,12 +75,12 @@ func TestStandardIteratorPrev(t *testing.T) {
 
 func TestStandardIteratorEmptyPlaylist(t *testing.T) {
 	p := MakeTestPlaylist(t, 0).(*playlist)
-	it := NewSequentialIterator(p)
+	it := NewSequentialIter(p)
 	assert.Equal(t, p, it.Playlist().(*playlist))
 	assert.Zero(t, it.Current())
 
-	it2 := NewSequentialIterator(p)
+	it2 := NewSequentialIter(p)
 	assert.Equal(t, it.Playlist(), it2.Playlist())
-	it3 := NewSequentialIterator(MakeTestPlaylist(t, 1))
+	it3 := NewSequentialIter(MakeTestPlaylist(t, 1))
 	assert.NotEqual(t, it3.Playlist(), it2.Playlist())
 }
