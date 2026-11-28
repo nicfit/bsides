@@ -24,6 +24,8 @@ type Playlist interface {
 
 func (m *m3u) Metadata() bsides.PlaylistMetadata {
 	return bsides.PlaylistMetadata{
+		Name:       m.Name(),
+		URI:        m.path,
 		TypeID:     TYPE_ID,
 		Extensions: []string{DOT_M3U, DOT_M3U8},
 		Mimetypes:  []string{"application/mpegurl", "application/x-mpegurl", "audio/mpegurl", "audio/x-mpeg"},

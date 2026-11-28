@@ -1,13 +1,14 @@
 package bsides
 
 import (
+	"fmt"
 	"time"
 	"uuid"
 )
 
 // Playlist is a sequential collection of Items.
 type Playlist interface {
-	// Metadata returns information about the Playlist format.
+	// Metadata returns information about the Playlist and its format.
 	Metadata() PlaylistMetadata
 
 	// Len returns the number of tracks in the playlist.
@@ -81,6 +82,9 @@ type Entry struct {
 func (entry Entry) IsZero() bool {
 	return entry == Entry{}
 }
+func (entry Entry) String() string {
+	return fmt.Sprintf("%s: %s", entry.ID, entry.Item.DisplayName())
+}
 
 // Iterator types traverse playlists in a particular order.
 type Iterator interface {
@@ -110,8 +114,14 @@ type BasicItem struct {
 }
 
 func NewItem(name string, uri string) Item { return &BasicItem{name: name, uri: uri} }
-func (i *BasicItem) DisplayName() string   { return i.name }
-func (i *BasicItem) URI() string           { return i.uri }
+func (i *BasicItem) DisplayName() string {
+	if i.name == "" {
+		return i.uri
+	}
+	return i.name
+}
+
+func (i *BasicItem) URI() string { return i.uri }
 
 // Track represents a basic audio (e.g., music) track and implements Item.
 type Track interface {
@@ -127,7 +137,18 @@ type Track interface {
 // PlaylistMetadata contains information about the format of the playlist, and NOT details about a particular
 // playlist.
 type PlaylistMetadata struct {
+	Name string
+	URI  string
+
 	TypeID     string
 	Extensions []string
 	Mimetypes  []string
+}
+
+type PlaylistConfig struct {
+	Path    string `yaml:"path" json:"path"`
+	Shuffle bool   `yaml:"shuffle" json:"shuffle"`
+	Repeat  int    `yaml:"repeat" json:"repeat"`
+	Reverse bool   `yaml:"reverse" json:"reverse"`
+	Limit   int    `yaml:"limit" json:"limit"`
 }

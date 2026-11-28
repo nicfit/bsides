@@ -13,10 +13,8 @@ import (
 
 func newIterCommand() *cli.Command {
 	type Flags struct {
-		shuffle       bool
-		reverse       bool
-		repeat, limit int
-		interval      time.Duration
+		bsides.PlaylistConfig
+		interval time.Duration
 	}
 	flags := &Flags{}
 
@@ -31,26 +29,26 @@ func newIterCommand() *cli.Command {
 				Name:        "shuffle",
 				Usage:       "Iterate in shuffled order",
 				Value:       false,
-				Destination: &flags.shuffle,
+				Destination: &flags.Shuffle,
 			},
 			&cli.BoolFlag{
 				Name:        "reverse",
 				Usage:       "Iterate in reverse order",
 				Value:       false,
-				Destination: &flags.reverse,
+				Destination: &flags.Reverse,
 			},
 			&cli.IntFlag{
 				Name:        "repeat",
 				Usage:       "Repeat N time when the iteration is done",
 				Value:       0,
-				Destination: &flags.repeat,
+				Destination: &flags.Repeat,
 			},
 			&cli.IntFlag{
 				Name:        "limit",
 				Aliases:     []string{"n"},
 				Usage:       "Limit to N results",
 				Value:       0,
-				Destination: &flags.limit,
+				Destination: &flags.Limit,
 			},
 			&cli.DurationFlag{
 				Name:        "interval",
@@ -69,24 +67,24 @@ func newIterCommand() *cli.Command {
 				iterator bsides.Iterator
 				seed     bsides.Entry
 			)
-			if flags.shuffle {
+			if flags.Shuffle {
 				iterator = iters.NewShuffleIter(playlist)
 			} else {
 				iterator = bsides.NewSequentialIter(playlist)
-				if flags.reverse {
+				if flags.Reverse {
 					seed = playlist.Get(playlist.Back())
 					iterator.Select(seed.ID)
 				}
 			}
-			if flags.repeat > 0 {
-				iterator = iters.NewRepeatingIter(iterator, flags.repeat)
+			if flags.Repeat > 0 {
+				iterator = iters.NewRepeatingIter(iterator, flags.Repeat)
 			}
-			if flags.limit > 0 {
-				iterator = iters.NewLimitIter(iterator, flags.limit)
+			if flags.Limit > 0 {
+				iterator = iters.NewLimitIter(iterator, flags.Limit)
 			}
 
 			_, advance := iterator.HasNext, iterator.Next
-			if flags.reverse {
+			if flags.Reverse {
 				_, advance = iterator.HasPrev, iterator.Prev
 			}
 

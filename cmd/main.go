@@ -29,7 +29,7 @@ func newMainCommand() *cli.Command {
 		Name:    "Bsides",
 		Usage:   "Playlist utils...",
 		Aliases: []string{"bsides"},
-		Version: "0.1.0",
+		Version: "0.2.0",
 		UsageText: `Bsides [OPTIONS] PLAYLIST
 Bsides [OPTIONS] CMD
 `,

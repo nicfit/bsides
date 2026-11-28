@@ -1,28 +1,36 @@
+include help.Makefile
+include go.Makefile
 SHELL := /usr/bin/env bash
 .DEFAULT_GOAL := build
 
-GOOS ?=
-GOARCH ?=
+GO_BUILD := cmd/*.go:Bsides
+GO_TESTS := ./...
 
-all: clean build test
+##@ Main project targets
+help: _help  ## Show Makefile help
+.PHONY: help
 
-build:
-	@GOOS=$(GOOS) GOARCH=$(GOARCH) go build -o bin/Bsides cmd/*.go
-.PHONY: all build
+all: go-all lint  ## Complete build and test
+.PHONY: all
 
-test:
-	@GOOS=$(GOOS) GOARCH=$(GOARCH) go test -coverprofile=coverage.out -count=1 ./...
-test-coverage: test
-	@go tool cover -html=coverage.out
+build: go-build  ## Build project (this is the default target)
+.PHONY: build
+
+test: go-test  ## Test project
+test-coverage: ## Test project and show code coverage results.
+test-coverage: go-test-coverage
 .PHONY: test test-coverage
 
-clean:
-	@rm -f bin/Bsides coverage.out *.log
-clean-dist: clean
+clean: go-clean  ## Clean build artifacts
+clean-dist: clean  ## Clean all artifacts
 	@rm -rf bin
 .PHONY: clean clean-dist
 
-update-deps:
+lint: go-lint  ## Run code linter
+lint-fix: go-lint-fix  ## Run code linter and make fixes were possible
+.PHONY: lint lint-fix
+
+update-deps:  ## Update all go.mod dependencies
 	go get -u ./...
 	go mod tidy
 .PHONY: update-deps
