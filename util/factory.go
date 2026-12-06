@@ -1,4 +1,4 @@
-package factory
+package util
 
 import (
 	"fmt"
@@ -18,14 +18,14 @@ func Load(path string) (bsides.Playlist, error) {
 	switch ext {
 	case m3u.DOT_M3U, m3u.DOT_M3U8:
 		pl, err = m3u.Load(path)
+	case ".xspf":
+		return nil, fmt.Errorf("unsupported file extension: %s", ext)
+	case ".jspf":
+		return nil, fmt.Errorf("unsupported file extension: %s", ext)
 	case ".pls":
 		return nil, fmt.Errorf("unsupported file extension: %s", ext)
-	case ".xspf", ".xml":
-		return nil, fmt.Errorf("unsupported file extension: %s", ext)
-	case ".jspf", ".json":
-		return nil, fmt.Errorf("unsupported file extension: %s", ext)
 	default:
-		return nil, fmt.Errorf("invalid file extension: %s", ext)
+		return nil, fmt.Errorf("unknown file extension: %s", ext)
 	}
 
 	return pl, err

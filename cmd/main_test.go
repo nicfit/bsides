@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/nicfit/bsides/factory"
 	"github.com/nicfit/bsides/m3u"
+	"github.com/nicfit/bsides/util"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
 )
@@ -71,22 +71,22 @@ func (s *MainTests) TestFactoryLoad() {
 		{ext: m3u.DOT_M3U8, expect_success: true},
 		{ext: ".pls", expect_success: false},
 		{ext: ".xspf", expect_success: false},
-		{ext: ".xml", expect_success: false},
+		{ext: ".xml", expect_success: false, invalid: true},
 		{ext: ".jspf", expect_success: false},
-		{ext: ".json", expect_success: false},
+		{ext: ".json", expect_success: false, invalid: true},
 		{ext: ".foo", expect_success: false, invalid: true},
 	} {
 		tmp, err := os.CreateTemp("", "pl*"+tc.ext)
 		assert.NoError(s.T(), err)
 		tmpfiles = append(tmpfiles, tmp.Name())
-		playlist, err := factory.Load(tmp.Name())
+		playlist, err := util.Load(tmp.Name())
 		if tc.expect_success {
 			assert.NoError(s.T(), err)
 			assert.NotNil(s.T(), playlist)
 		} else {
 			assert.Error(s.T(), err)
 			if tc.invalid {
-				assert.ErrorContains(s.T(), err, "invalid file extension: "+tc.ext)
+				assert.ErrorContains(s.T(), err, "unknown file extension: "+tc.ext)
 			} else {
 				assert.ErrorContains(s.T(), err, "unsupported file extension: "+tc.ext)
 			}

@@ -7,8 +7,8 @@ import (
 	"log"
 	"os"
 
-	"github.com/nicfit/bsides/factory"
 	"github.com/nicfit/bsides/m3u"
+	"github.com/nicfit/bsides/util"
 	"github.com/urfave/cli/v3"
 )
 
@@ -37,7 +37,7 @@ Bsides [OPTIONS] CMD
 		EnableShellCompletion:      true,
 		ShellCompletionCommandName: "completion",
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			playlist, err := factory.Load(cmd.StringArg("playlist"))
+			playlist, err := util.Load(cmd.StringArg("playlist"))
 			if err != nil {
 				return err
 			}

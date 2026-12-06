@@ -2,6 +2,8 @@ package bsides
 
 import (
 	"fmt"
+	"net/url"
+	"strings"
 	"time"
 	"uuid"
 )
@@ -151,4 +153,40 @@ type PlaylistConfig struct {
 	Repeat  int    `yaml:"repeat" json:"repeat"`
 	Reverse bool   `yaml:"reverse" json:"reverse"`
 	Limit   int    `yaml:"limit" json:"limit"`
+}
+
+// URL extends url.URL for JSON serialization. Use [ParseUrl] to construct. The scheme 'file'
+// is added when URL has not scheme defined.
+type URL struct {
+	url.URL `json:"-"`
+}
+
+func (u URL) MarshalText() ([]byte, error) {
+	return []byte(u.String()), nil
+}
+
+func (u *URL) UnmarshalText(text []byte) error {
+	parsed, err := url.Parse(string(text))
+	if err != nil {
+		return err
+	}
+	u.URL = *parsed
+	return nil
+}
+
+func ParseURL(s string) (*URL, error) {
+	u, err := url.Parse(s)
+	if err != nil {
+		return nil, err
+	}
+
+	if u.String() == "" {
+		return nil, fmt.Errorf("invalid URL")
+	}
+
+	if u.Scheme == "" && strings.HasPrefix(u.Path, "/") {
+		u.Scheme = "file"
+	}
+
+	return &URL{*u}, nil
 }
